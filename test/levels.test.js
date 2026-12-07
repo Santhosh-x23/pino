@@ -736,6 +736,35 @@ test('changing level respects level comparison DESC', async () => {
   check(assert.equal, result, expected.level, expected.msg)
 })
 
+test('silent level logs nothing with level comparison DESC', async () => {
+  const customLevels = {
+    warn: 1,
+    info: 2,
+    debug: 3
+  }
+
+  const stream = sink()
+  const logger = pino({ levelComparison: 'DESC', customLevels, useOnlyCustomLevels: true, level: 'silent' }, stream)
+
+  logger.warn('hello world')
+  logger.debug('hello world')
+  assert.equal(stream.read(), null)
+  assert.equal(logger.isLevelEnabled('warn'), false)
+})
+
+test('enabled false logs nothing with level comparison DESC', async () => {
+  const customLevels = {
+    warn: 1,
+    info: 2
+  }
+
+  const stream = sink()
+  const logger = pino({ enabled: false, levelComparison: 'DESC', customLevels, useOnlyCustomLevels: true, level: 'info' }, stream)
+
+  logger.warn('hello world')
+  assert.equal(stream.read(), null)
+})
+
 // testing for potential loss of Pino constructor scope from serializers - an edge case with circular refs see:  https://github.com/pinojs/pino/issues/833
 test('trying to get levels when `this` is no longer a Pino instance returns an empty string', async () => {
   const notPinoInstance = { some: 'object', getLevel: levelsLib.getLevel }
